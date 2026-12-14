@@ -45,6 +45,7 @@
     content:"";position:absolute;inset:0;opacity:.16;mix-blend-mode:overlay;
     background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/></filter><rect width='140' height='140' filter='url(%23n)' opacity='.5'/></svg>");
   }
+  .wp-src{position:absolute;left:-9999px;top:0;width:10px;height:10px;overflow:hidden;opacity:0;pointer-events:none}
   #fx{position:fixed;inset:0;z-index:1;pointer-events:none}
 
   /* ---------- 主屏 ---------- */
@@ -366,6 +367,12 @@
 </head>
 <body>
 <div id="bg"></div>
+<div class="wp-src" aria-hidden="true">
+  <img data-wp="night" src="assets/wp_night.webp" alt="">
+  <img data-wp="gold" src="assets/wp_gold.webp" alt="">
+  <img data-wp="cream" src="assets/wp_cream.webp" alt="">
+</div>
+
 <canvas id="fx"></canvas>
 
 <div class="app" id="app">
@@ -723,12 +730,14 @@
   var imgs = {};
 
   TPLS.forEach(function (t) {
-    var im = new Image();
-    im.src = t.src;
-    im.onload = function () {
+    var im = document.querySelector('img[data-wp="' + t.id + '"]');
+    if (!im) { im = new Image(); im.src = t.src; }
+    var ready = function () {
       imgs[t.id] = im;
       if (currentTpl === t.id) drawWallpaper();
     };
+    if (im.complete && im.naturalWidth) ready();
+    else im.addEventListener('load', ready);
   });
 
   var tplsBox = $('#tpls');
